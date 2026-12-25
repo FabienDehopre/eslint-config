@@ -39,8 +39,8 @@
   "scripts": {
     "build": "pnpm gen && tsdown",
     "build:ci": "tsdown",
-    "build:inspector": "pnpm build && pnpx @eslint/config-inspector build",
-    "dev": "pnpx @eslint/config-inspector --config eslint.config.ts",
+    "build:inspector": "pnpm build && eslint-config-inspector build --outDir .eslint-config-inspector",
+    "dev": "eslint-config-inspector --config eslint.config.ts",
     "check-exports": "attw --pack . --profile esm-only",
     "preinstall": "npx only-allow pnpm",
     "prepare": "is-ci || simple-git-hooks",
@@ -114,6 +114,7 @@
     "@commitlint/cz-commitlint": "catalog:",
     "@commitlint/lint": "catalog:",
     "@commitlint/load": "catalog:",
+    "@eslint/config-inspector": "catalog:",
     "@fabdeh/eslint-config": "workspace:*",
     "@ngrx/effects": "catalog:",
     "@ngrx/operators": "catalog:",

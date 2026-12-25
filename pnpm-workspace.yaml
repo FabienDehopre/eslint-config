@@ -30,6 +30,7 @@ catalog:
   '@commitlint/lint': ^21.2.0
   '@commitlint/load': ^21.2.0
   '@eslint-community/eslint-plugin-eslint-comments': ^4.7.2
+  '@eslint/config-inspector': ^3.5.0
   '@eslint/markdown': ^8.0.3
   '@ngrx/effects': ^21.1.1
   '@ngrx/eslint-plugin': ^21.1.1
