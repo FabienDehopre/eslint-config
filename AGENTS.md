@@ -7,6 +7,7 @@ pnpm test -u     # update snapshots
 pnpm typecheck   # tsc --noEmit (src + test tsconfigs)
 pnpm lint        # build + eslint --fix
 pnpm gen         # regenerate src/typegen/*.d.ts only
+pnpm build:image # documentation site as a Docker image (see docs/hosting.md)
 ```
 
 ## Architecture
