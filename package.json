@@ -39,8 +39,9 @@
   "scripts": {
     "build": "pnpm gen && tsdown",
     "build:ci": "tsdown",
-    "build:inspector": "pnpm build && pnpx @eslint/config-inspector build",
-    "dev": "pnpx @eslint/config-inspector --config eslint.config.ts",
+    "build:image": "pnpm build:inspector && docker build --file deploy/Dockerfile --tag eslint-config-docs:local .",
+    "build:inspector": "pnpm build && eslint-config-inspector build --outDir .eslint-config-inspector",
+    "dev": "eslint-config-inspector --config eslint.config.ts",
     "check-exports": "attw --pack . --profile esm-only",
     "preinstall": "npx only-allow pnpm",
     "prepare": "is-ci || simple-git-hooks",
@@ -53,6 +54,7 @@
     "gen": "tsx scripts/typegen.ts",
     "validate-pr-title": "tsx scripts/validate-pr-title.ts",
     "test": "vitest",
+    "test:image": "tsx scripts/test-image.ts",
     "test:ui": "vitest --ui"
   },
   "peerDependencies": {
@@ -114,6 +116,7 @@
     "@commitlint/cz-commitlint": "catalog:",
     "@commitlint/lint": "catalog:",
     "@commitlint/load": "catalog:",
+    "@eslint/config-inspector": "catalog:",
     "@fabdeh/eslint-config": "workspace:*",
     "@ngrx/effects": "catalog:",
     "@ngrx/operators": "catalog:",

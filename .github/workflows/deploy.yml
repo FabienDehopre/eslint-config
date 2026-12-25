@@ -1,0 +1,85 @@
+name: Deploy
+
+# Tests the documentation image on every pull request. After a release, or when started by hand on main, it also
+# publishes the image and points the `deploy` branch at it, which Portainer follows (see docs/hosting.md).
+on:
+  pull_request:
+  # The Publish workflow calls this one after it publishes the npm package.
+  workflow_call:
+  workflow_dispatch:
+
+permissions: {}
+
+# The newest commit wins, so an older run can never deploy after a newer one.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE_NAME: ghcr.io/fabiendehopre/eslint-config
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm build:image
+      - name: Start the container
+        run: docker compose --file deploy/compose.yaml up --wait
+        env:
+          IMAGE: eslint-config-docs:local
+      - run: pnpm test:image
+      - name: Save the image
+        if: github.ref == 'refs/heads/main'
+        run: docker save eslint-config-docs:local | gzip > image.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 1
+
+  # A separate job, so that no npm package ever runs next to a token that can write.
+  publish:
+    needs: image
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: image
+          # Outside the checkout, so that the artifact cannot replace the script that runs below.
+          path: ${{ runner.temp }}/image
+      - name: Push the image
+        id: push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker load --input "$RUNNER_TEMP/image/image.tar.gz"
+          docker tag eslint-config-docs:local "$IMAGE_NAME:$GITHUB_SHA"
+          docker tag eslint-config-docs:local "$IMAGE_NAME:latest"
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE_NAME:$GITHUB_SHA"
+          docker push "$IMAGE_NAME:latest"
+          digest=$(docker buildx imagetools inspect "$IMAGE_NAME:$GITHUB_SHA" --format '{{.Manifest.Digest}}')
+          echo "image=$IMAGE_NAME@$digest" >> "$GITHUB_OUTPUT"
+      - name: Update the deploy branch
+        env:
+          IMAGE: ${{ steps.push.outputs.image }}
+        run: deploy/update-branch.sh

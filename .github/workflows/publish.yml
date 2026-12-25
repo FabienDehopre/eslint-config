@@ -31,3 +31,10 @@ jobs:
         env:
           NPM_CONFIG_PROVENANCE: true
           DIST_TAG: ${{ steps.get-version-tag.outputs.dist-tag }}
+
+  deploy-docs:
+    needs: build
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/deploy.yml

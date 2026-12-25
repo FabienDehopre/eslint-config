@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/FabienDehopre/eslint-config/actions/workflows/ci.yml/badge.svg)](https://github.com/FabienDehopre/eslint-config/actions/workflows/ci.yml)
 [![NPM Version](https://img.shields.io/npm/v/%40fabdeh%2Feslint-config)](https://www.npmjs.com/package/@fabdeh/eslint-config)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/cab11755-048a-4d81-8ed1-dd2f67135664/deploy-status)](https://app.netlify.com/sites/fabdeh-eslint-config/deploys)
+[![Publish](https://github.com/FabienDehopre/eslint-config/actions/workflows/publish.yml/badge.svg)](https://github.com/FabienDehopre/eslint-config/actions/workflows/publish.yml)
 
 - Reasonable defaults and best practices with only one line of config
 - Designed to work with TypeScript, JSX, etc., out of the box.
