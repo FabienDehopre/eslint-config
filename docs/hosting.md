@@ -1,17 +1,25 @@
 # Host the documentation site on the VPS
 
-Every push to `main` deploys the documentation site:
+Every release deploys the documentation site, so the site always shows the version on npm. A push to `main` does not deploy it.
 
-1. `.github/workflows/deploy.yml` builds the image, tests the running container, and pushes the image to `ghcr.io/fabiendehopre/eslint-config`.
+1. After `.github/workflows/publish.yml` publishes the npm package, it calls `.github/workflows/deploy.yml`, which builds the image, tests the running container, and pushes the image to `ghcr.io/fabiendehopre/eslint-config`.
 2. The workflow commits a `compose.yaml` that pins the image by digest to the `deploy` branch.
 3. Portainer polls that branch and replaces the container, which listens on `127.0.0.1:8092`.
 4. Caddy on the VPS terminates TLS and forwards requests to the container. Cloudflare proxies the public traffic.
 
-[ADR 0002 of `dehopre.dev`](https://github.com/FabienDehopre/dehopre.dev/blob/main/docs/adr/0002-static-container-on-vps.md) explains why. Both sites use the same setup.
+[ADR 0002 of `dehopre.dev`](https://github.com/FabienDehopre/dehopre.dev/blob/main/docs/adr/0002-static-container-on-vps.md) explains why. Both sites use the same setup, but `dehopre.dev` deploys on every push to `main`.
+
+## Deploy without a release
+
+This command deploys the current state of `main`, including changes that are not on npm yet:
+
+```sh
+gh workflow run deploy.yml --ref main
+```
 
 ## Set up the VPS
 
-Do this once, after the first **Deploy** run on `main` succeeds. The [hosting guide of `dehopre.dev`](https://github.com/FabienDehopre/dehopre.dev/blob/main/docs/hosting.md) must be complete, because this site uses the same origin certificate for `*.dehopre.dev`.
+Do this once. First [deploy without a release](#deploy-without-a-release), and wait until the run succeeds. The [hosting guide of `dehopre.dev`](https://github.com/FabienDehopre/dehopre.dev/blob/main/docs/hosting.md) must be complete, because this site uses the same origin certificate for `*.dehopre.dev`.
 
 1. In the GitHub [package settings](https://github.com/users/FabienDehopre/packages/container/eslint-config/settings), set the visibility to **Public**. Portainer can then pull the image without credentials.
 2. On the VPS, check that port 8092 is free. This command must print nothing:
@@ -20,7 +28,7 @@ Do this once, after the first **Deploy** run on `main` succeeds. The [hosting gu
    sudo ss -Hltnp 'sport = :8092'
    ```
 
-   If another program uses the port, change `8092` in `deploy/compose.yaml`, `scripts/test-image.ts`, and this guide. Push the change to `main`, and wait for the **Deploy** run.
+   If another program uses the port, change `8092` in `deploy/compose.yaml`, `scripts/test-image.ts`, and this guide. Push the change to `main`, then [deploy without a release](#deploy-without-a-release).
 3. In Portainer, select the VPS environment and add a stack from a Git repository:
    - Name: `eslint-config-docs`
    - Repository URL: `https://github.com/FabienDehopre/eslint-config`
@@ -68,7 +76,7 @@ git fetch origin deploy && git switch deploy && git pull
 git revert --no-edit HEAD && git push
 ```
 
-The next push to `main` deploys again, so fix `main` too.
+The next release deploys again, so fix `main` before it.
 
 ## Run the production container on your computer
 

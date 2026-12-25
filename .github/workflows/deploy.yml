@@ -1,12 +1,11 @@
 name: Deploy
 
-# Tests the documentation image on every pull request. On main it also publishes the image and points the `deploy`
-# branch at it, which Portainer follows (see docs/hosting.md).
+# Tests the documentation image on every pull request. After a release, or when started by hand on main, it also
+# publishes the image and points the `deploy` branch at it, which Portainer follows (see docs/hosting.md).
 on:
   pull_request:
-  push:
-    branches:
-      - main
+  # The Publish workflow calls this one after it publishes the npm package.
+  workflow_call:
   workflow_dispatch:
 
 permissions: {}
