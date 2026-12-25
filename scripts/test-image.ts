@@ -3,7 +3,7 @@ import process from 'node:process';
 
 import { chromium } from 'playwright';
 
-const baseUrl = process.env.BASE_URL ?? 'http://localhost:8091';
+const baseUrl = process.env.BASE_URL ?? 'http://localhost:8092';
 
 const browser = await chromium.launch();
 try {

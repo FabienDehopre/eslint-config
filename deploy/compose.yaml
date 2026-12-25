@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
     # Loopback only: Caddy on the host is the public entry point.
     ports:
-      - 127.0.0.1:8091:8080
+      - 127.0.0.1:8092:8080
     read_only: true
     # Caddy takes a storage lock at startup.
     tmpfs:

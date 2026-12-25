@@ -4,7 +4,7 @@ Every push to `main` deploys the documentation site:
 
 1. `.github/workflows/deploy.yml` builds the image, tests the running container, and pushes the image to `ghcr.io/fabiendehopre/eslint-config`.
 2. The workflow commits a `compose.yaml` that pins the image by digest to the `deploy` branch.
-3. Portainer polls that branch and replaces the container, which listens on `127.0.0.1:8091`.
+3. Portainer polls that branch and replaces the container, which listens on `127.0.0.1:8092`.
 4. Caddy on the VPS terminates TLS and forwards requests to the container. Cloudflare proxies the public traffic.
 
 [ADR 0002 of `dehopre.dev`](https://github.com/FabienDehopre/dehopre.dev/blob/main/docs/adr/0002-static-container-on-vps.md) explains why. Both sites use the same setup.
@@ -14,27 +14,27 @@ Every push to `main` deploys the documentation site:
 Do this once, after the first **Deploy** run on `main` succeeds. The [hosting guide of `dehopre.dev`](https://github.com/FabienDehopre/dehopre.dev/blob/main/docs/hosting.md) must be complete, because this site uses the same origin certificate for `*.dehopre.dev`.
 
 1. In the GitHub [package settings](https://github.com/users/FabienDehopre/packages/container/eslint-config/settings), set the visibility to **Public**. Portainer can then pull the image without credentials.
-2. On the VPS, check that port 8091 is free. This command must print nothing:
+2. On the VPS, check that port 8092 is free. This command must print nothing:
 
    ```sh
-   sudo ss -Hltnp 'sport = :8091'
+   sudo ss -Hltnp 'sport = :8092'
    ```
 
-   If another program uses the port, change `8091` in `deploy/compose.yaml`, `scripts/test-image.ts`, and this guide. Push the change to `main`, and wait for the **Deploy** run.
+   If another program uses the port, change `8092` in `deploy/compose.yaml`, `scripts/test-image.ts`, and this guide. Push the change to `main`, and wait for the **Deploy** run.
 3. In Portainer, select the VPS environment and add a stack from a Git repository:
    - Name: `eslint-config-docs`
    - Repository URL: `https://github.com/FabienDehopre/eslint-config`
    - Repository reference: `refs/heads/deploy`
    - Compose path: `compose.yaml`
    - GitOps updates: on, with **Polling** every `5m`
-4. On the VPS, check that `curl -I http://127.0.0.1:8091/` answers 200.
+4. On the VPS, check that `curl -I http://127.0.0.1:8092/` answers 200.
 5. Add this block to `/etc/caddy/Caddyfile`:
 
    ```caddy
    eslint-config.dehopre.dev {
    	tls /etc/caddy/certs/dehopre.dev.pem /etc/caddy/certs/dehopre.dev.key
 
-   	reverse_proxy 127.0.0.1:8091 {
+   	reverse_proxy 127.0.0.1:8092 {
    		# Hold requests while Portainer replaces the container.
    		lb_try_duration 15s
    	}
